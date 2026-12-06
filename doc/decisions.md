@@ -170,7 +170,7 @@ avant d'ouvrir KiCad :
 | Schéma | Édition |
 |---|---|
 | `devkit_A_F280037.kicad_sch` | **jetable** — reconstruit par `gen_devkit.py` |
-| `devkit_B_F28P551.kicad_sch` | **jetable** — idem |
+| `devkit_B_F28P551.kicad_sch` | **édité à la main** depuis 2026-10, PCB routé (mise à jour du 2026-12-06, voir plus bas) |
 | `shield.kicad_sch` | **édité à la main**, c'est le fichier de travail |
 
 **Pourquoi.** Le générateur du shield amenait à la ligne de départ — connecteurs
@@ -184,9 +184,17 @@ amorçage à usage unique qui traîne dans l'arborescence est un piège, pas un
 outil. Il reste dans l'historique git (commit `31ecd50`) si l'on veut repartir
 d'une feuille blanche.
 
-**Ce qui casse.** Retoucher un schéma de devkit à la main : la modification
+**Ce qui casse.** Retoucher `devkit_A_F280037` à la main : la modification
 disparaît au prochain `gen_devkit.py --force`. Ce qui doit survivre se modifie
 dans `src/` ou dans le générateur.
+
+**Mise à jour du 2026-12-06 — devkit_B sort du générateur.** Depuis le
+2026-10, `devkit_B_F28P551` est retouché à la main (connecteur RKB2SJM250,
+VDDIO/GND sur J1 47/48, ERC à 0, PCB routé) alors que
+`src/devkit_c2000_B_F28P551.kicad_sch` n'a pas suivi. `gen_devkit.py --force`
+aurait réécrit le schéma de septembre **et un `.kicad_pcb` vide**. devkit_B est
+donc retiré de `PROJECTS` : c'est le fichier de la racine qui fait foi, `src/`
+n'est plus qu'un historique. Même statut que `devkit_C_F28P550`.
 
 ---
 

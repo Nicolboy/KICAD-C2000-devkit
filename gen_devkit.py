@@ -5,9 +5,13 @@ Les schemas viennent tout faits de src/ : ce script ne les fabrique pas, il les
 installe a la racine du depot et leur ajoute le .kicad_pro et le .kicad_pcb qui
 manquent pour former un projet.
 
-ATTENTION : les .kicad_sch produits a la racine sont jetables. Toute retouche
-manuelle y est perdue au prochain --force. Ce qui doit survivre se modifie dans
-src/, qui est versionne, ou dans ce script.
+ATTENTION : avec --force, le .kicad_sch, le .kicad_pcb (VIDE) et le .kicad_pro
+de chaque projet de PROJECTS sont reecrits : schema retouche ET routage perdus.
+
+devkit_B_F28P551 n'est PLUS genere (2026-12-06, decisions.md §9) : il s'edite a
+la main depuis 2026-10 et son PCB est route. src/devkit_c2000_B_F28P551.kicad_sch
+reste pour l'historique, il est en retard sur le fichier de la racine. Seul
+devkit_A_F280037 passe encore par ce script.
 
 Trois retouches sont appliquees a chaque schema installe :
 
@@ -52,7 +56,8 @@ LIBS = {
 
 PROJECTS = [
     ("devkit_A_F280037", SRC / "devkit_c2000_A_F280037.kicad_sch"),
-    ("devkit_B_F28P551", SRC / "devkit_c2000_B_F28P551.kicad_sch"),
+    # devkit_B_F28P551 retire le 2026-12-06 : edite a la main, PCB route.
+    # Le remettre ici le ferait ecraser (schema + PCB vide) au prochain --force.
 ]
 
 # Contour du devkit, doc/spec-devkit.md §6 : 28 positions au pas 2,54 font

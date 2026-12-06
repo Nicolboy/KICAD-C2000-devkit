@@ -74,10 +74,10 @@ Un préfixe par groupe, le rôle dans le nom.
 |---|---|
 | `shield.kicad_sch` | **à la main**, c'est le fichier de travail |
 | `devkit_A_F280037.kicad_sch` | **jetable**, écrasé par `gen_devkit.py --force` |
-| `devkit_B_F28P551.kicad_sch` | **jetable**, idem |
+| `devkit_B_F28P551.kicad_sch` | **à la main** depuis 2026-10 (PCB routé). Retiré de `gen_devkit.py` le 2026-12-06 : le `src/` correspondant est en retard, ne pas le régénérer. |
 | `devkit_C_F28P550.kicad_sch` | **à la main** : copie de devkit_B (schéma et PCB routé, 2026-11-24) où seul le MCU change (TMS320F28P550SJ9PM, NPU, 2 CLB). Absent de `gen_devkit.py`, ne pas l'y ajouter sans décision. |
 
-Une retouche manuelle sur un devkit est perdue à la régénération suivante, sans
+Une retouche manuelle sur devkit_A est perdue à la régénération suivante, sans
 avertissement. Ce qui doit survivre se modifie dans `src/` ou dans le
 générateur. `gen_shield.py` a été retiré pour cette raison : il écrasait
 `shield.kicad_sch`. Détail dans `doc/decisions.md` §9 et §10.
