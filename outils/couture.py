@@ -1,6 +1,6 @@
 """couture.py carte_remplie sortie pas net... : vias de couture sur grille, la ou le net est plein sur F.Cu, B.Cu et une couche interne"""
 import sys,pcbnew
-b=pcbnew.LoadBoard(sys.argv[1]); m=1e6; pas=float(sys.argv[3]); n=0; T=[t for t in b.GetTracks() if t.GetClass()=='PCB_VIA']; H=[(p.GetPosition(),max(p.GetDrillSize().x,p.GetBoundingBox().GetWidth(),p.GetBoundingBox().GetHeight())/2) for f in b.GetFootprints() for p in f.Pads()]; e=b.GetBoardEdgesBoundingBox()
+b=pcbnew.LoadBoard(sys.argv[1]); m=1e6; pas=float(sys.argv[3]); n=0; T=[t for t in b.GetTracks() if t.GetClass()=='PCB_VIA']; H=[(p.GetPosition(),max(p.GetDrillSize().x/2,((p.GetBoundingBox().GetWidth()/2)**2+(p.GetBoundingBox().GetHeight()/2)**2)**.5)) for f in b.GetFootprints() for p in f.Pads()]; e=b.GetBoardEdgesBoundingBox()
 for net in sys.argv[4:]:
     Z=[z for z in b.Zones() if z.GetNetname()==net and not z.GetIsRuleArea()]; c=b.FindNet(net).GetNetCode()
     def plein(l,x,y): return any(z.IsOnLayer(l) and all(z.HitTestFilledArea(l,pcbnew.VECTOR2I(int(x+dx*4.2e5),int(y+dy*4.2e5)),0) for dx,dy in((0,0),(1,0),(-1,0),(0,1),(0,-1),(.7,.7),(-.7,.7),(.7,-.7),(-.7,-.7))) for z in Z)
