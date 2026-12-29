@@ -1,29 +1,35 @@
 # KICAD-C2000-devkit
 
-- **56/56** — connector pins identical between the F280037 and F28P551
-  devkits, fully interchangeable on the same shield
-- **100% generated** — pin spec lives in Markdown, not in KiCad; a script
-  derives the symbols and schematics from it, so GPIO/pin uniqueness and
-  measurement-trace grounding are enforced rules, not just documentation
-- Devkit B PCB **routed 100% on 4 layers**, DRC clean
+- **Devkits B and C share the same connector** — two 2 × 24 headers, a ground
+  pin facing every signal; F28P551 and F28P550 are interchangeable on the
+  [powershield](https://github.com/Nicolboy/KICAD-C2000-powershield)
+- **Pinout as code** — the pin spec lives in Markdown; scripts derive the MCU
+  symbols and devkit A from it and check GPIO/pin uniqueness
+- Devkit B and C PCBs **routed 100% on 4 layers**, DRC clean
+- **Devkit C is hand-assembly friendly** — every SMD part on the top side
 
 Carrier boards for a TMS320 C2000 digital power-converter controller,
 supervised by an ESP32-C6 for Wi-Fi and FOTA updates, designed in KiCad 10.
 
 Shield d'isolation et cartes devkit pour TMS320 C2000, conçus sous KiCad 10.
-Le brochage est décrit en Markdown, les symboles et les projets KiCad en sont
-**générés** — le document reste la source de vérité, pas le schéma.
+Le brochage est décrit en Markdown ; les symboles MCU et le devkit A en sont
+**générés**. Les devkits B et C, routés, s'éditent désormais à la main.
 
 Cible : une commande numérique de convertisseur de puissance isolé, pilotée par
 un C2000 et supervisée par un ESP32-C6 pour le Wi-Fi et la mise à jour FOTA.
 
 <p align="center">
-  <img src="doc/devkit_B_F28P551.png" alt="Rendu 3D de la carte Devkit TMS320F28P551-LQFP64" width="700px">
+  <img src="doc/devkit_C_F28P550.png" alt="Rendu 3D de la carte Devkit TMS320F28P550-LQFP64" width="700px">
 </p>
 
 ---
 
 ## Architecture — quatre cartes, une barrière
+
+> Architecture d'origine. Le shield est désormais développé dans
+> [`KICAD-C2000-powershield`](https://github.com/Nicolboy/KICAD-C2000-powershield) :
+> il produit lui-même les rails isolés, et la carte de puissance décrite ici
+> est remplacée par des cartes DC/DC enfichables.
 
 | Carte | Rôle |
 |---|---|
@@ -43,23 +49,26 @@ masses de référence des voies ADC.
 
 ---
 
-## Le point de conception le plus notable
+## Les connecteurs
 
-**Le connecteur est identique à 100 % entre le F280037 et le F28P551**, 56
-positions sur 56. Les deux devkits sont interchangeables sur le shield.
+| Devkit | Connecteur | Compatible powershield |
+|---|---|---|
+| A (F280037) | deux rangées de 28 broches, entraxe 25,4 mm | non |
+| B (F28P551) | deux embases 2 × 24, masse en vis-à-vis de chaque signal | oui |
+| C (F28P550) | identique à B | oui |
 
-Ce n'est pas une coïncidence, c'est le résultat d'un arbitrage : les LED ont été
-délibérément posées sur les **entrées/sorties non communes** aux deux boîtiers,
-pour que toutes les broches qui traversent le connecteur, elles, soient
-communes.
+À l'origine, A et B partageaient le même brochage sur 56 positions. Le bloc
+logique CLB du F28P551, absent du F280037, a fait diverger les deux cartes
+(décision #13), puis B est passé aux embases 2 × 24 pour redonner un retour de
+masse à chaque signal ([`doc/connecteur-v2-plan.md`](doc/connecteur-v2-plan.md)).
 
 ---
 
 ## Le brochage est du code
 
-Le fichier [`doc/spec-devkit.md`](doc/spec-devkit.md) fait autorité. Les
-symboles KiCad, les schémas et les vérifications en découlent par génération —
-on ne modifie jamais un `.kicad_sym` à la main.
+Le fichier [`doc/spec-devkit.md`](doc/spec-devkit.md) fait autorité pour
+l'attribution des broches. Les symboles MCU et le devkit A en découlent par
+génération — on ne modifie jamais un symbole de `build/` à la main.
 
 ```
 doc/spec-devkit.md            source de vérité, relue par un humain
@@ -67,12 +76,12 @@ doc/spec-devkit.md            source de vérité, relue par un humain
         ├── gen_symbole_mcu.py   → build/C2000_MCU_LQFP64.kicad_sym
         │                          (dimensionne le symbole depuis les noms)
         │
-        └── gen_devkit.py        → devkit_A_F280037.*  devkit_B_F28P551.*
+        └── gen_devkit.py        → devkit_A_F280037.*
               ▲                    kicad_gen.py — primitives communes
               │
             src/*.kicad_sch        schémas source des devkits, versionnés
 
-shield.*                       édité à la main dans KiCad — pas généré
+devkit_B_* devkit_C_* shield.* édités à la main dans KiCad — pas générés
 ```
 
 L'intérêt n'est pas le gain de temps, c'est que **les règles de conception
@@ -86,9 +95,10 @@ longueur réelle du nom de broche le plus long, pour que les textes des quatre
 faces ne se croisent jamais — plutôt qu'une taille choisie à l'œil qui casse au
 premier nom un peu long.
 
-Les schémas ne contiennent d'ailleurs **aucun fil** : toute la connectivité
-passe par des étiquettes globales posées sur le point de connexion de chaque
-broche. C'est ce qui permet d'ajouter un composant par script sans rien router.
+Le schéma généré ne contient **aucun fil** : toute la connectivité passe par des
+étiquettes globales posées sur le point de connexion de chaque broche. C'est ce
+qui permet d'ajouter un composant par script sans rien router. Sur B et C, les
+groupes fonctionnels ont ensuite été câblés par fils pour être plus lisibles.
 
 ---
 
@@ -96,9 +106,9 @@ broche. C'est ce qui permet d'ajouter un composant par script sans rien router.
 
 Une part inhabituelle du travail est faite par un agent : lire les datasheets,
 en extraire les contraintes, écrire la spécification, générer les symboles,
-poser les composants et choisir les boîtiers. **Le placement et le routage
-restent manuels** — ils encodent des choix que rien ne devine sur une chaîne de
-mesure de courant.
+poser les composants et choisir les boîtiers. Le passage du devkit C sur une
+seule face a aussi été placé et routé par script (`outils/`), puis repris à la
+main dans KiCad.
 
 [`doc/methode-kicad-claude.md`](doc/methode-kicad-claude.md) documente cette
 façon de travailler : le partage des rôles, le déroulé d'une séance, et surtout
@@ -113,10 +123,10 @@ Quatre, pas un de plus.
 
 | Projet | Contenu |
 |---|---|
-| `shield.*` | Shield, connecteurs devkit 2 × 28, quatre nappes, ESP32-C6 |
+| `shield.*` | Ancien shield, remplacé par [`KICAD-C2000-powershield`](https://github.com/Nicolboy/KICAD-C2000-powershield) |
 | `devkit_A_F280037.*` | Devkit TMS320F280037CSPM |
 | `devkit_B_F28P551.*` | Devkit TMS320F28P551SG5PM |
-| `devkit_C_F28P550.*` | Devkit TMS320F28P550SJ9PM (NPU) : copie de devkit_B, seul le MCU change |
+| `devkit_C_F28P550.*` | Devkit TMS320F28P550SJ9PM (NPU) : même schéma que devkit_B au MCU près, tous les CMS sur le dessus |
 
 ---
 
@@ -126,18 +136,18 @@ KiCad 10 et Python 3.12 requis. `kicad-cli` doit être dans le `PATH`.
 
 ```bash
 python gen_symbole_mcu.py -o build/     # symboles MCU
-python gen_devkit.py --force            # les deux projets devkit
+python gen_devkit.py --force            # devkit A seulement
 
 kicad-cli sch erc --exit-code-violations <projet>.kicad_sch
 kicad-cli pcb drc --exit-code-violations <projet>.kicad_pcb
 ```
 
-`shield.*` n'apparaît pas ici : il est édité à la main et ne se régénère pas.
-Les schémas de devkit produits à la racine sont en revanche **jetables** — toute
+`shield.*`, `devkit_B_*` et `devkit_C_*` n'apparaissent pas ici : ils sont édités
+à la main et ne se régénèrent pas. Le devkit A est en revanche **jetable** — toute
 retouche manuelle y est perdue au prochain `--force`. Ce qui doit survivre se
 modifie dans `src/` ou dans le générateur.
 
-Chaque carte existe en **deux versions de fabrication** : 2 couches gravées à
+Le projet prévoit **deux versions de fabrication** par carte : 2 couches gravées à
 la maison — pistes 1 mm, vias 2 mm, perçage 0,8 mm — pour itérer vite sur la
 mécanique, et 4 couches en fabrication externe, avec plan de masse continu sous
 la zone analogique. Même schéma, même brochage, seul le PCB change.
@@ -148,20 +158,21 @@ la zone analogique. Même schéma, même brochage, seul le PCB change.
 
 Travail en cours, et le dire plutôt que de le masquer :
 
-- **Devkit B (F28P551)** — **PCB routé à 100 %** (24 empreintes, DRC à 0
-  violation). Les deux connecteurs 2 × 28 portent désormais une sérigraphie
-  par broche — canal ADC réel, GPIO, rôle de bus générique (`I2C_CK`/`DT`,
-  `SPI_CK`/`DO`/`DI`/`CS`...) et alimentations, plutôt que les noms
-  spécialisés du schéma (`Vin`, `I_SHUNT1_CMP`...), pour que le connecteur se
-  lise seul. L'ERC du schéma reste à 41 violations, de la même famille que
-  les autres projets (pins de réserve non pilotées).
-- **Devkit A (F280037)** — PCB **peuplé** (27 empreintes posées depuis le
-  schéma) mais pas encore routé : 106 pastilles non connectées au DRC.
-- **Shield** — connecteurs posés, alimentations câblées avec `PWR_FLAG` par
-  net. Le routage des signaux n'est pas fait : il demande des choix de
-  conception qui n'ont pas leur place dans un générateur. D'où les 108
-  violations d'ERC (`pin_not_connected` attendus). PCB non routé.
-- **Carte de puissance** — spécifiée dans `doc/`, pas encore dessinée.
+- **Devkit C (F28P550)** — **PCB routé à 100 %** sur 4 couches, ERC et DRC sans
+  erreur ni avertissement. Tous les CMS sont sur le dessus : un seul pochoir,
+  une seule refusion, et les deux embases à souder dessous. 24 composants à
+  souder. Plan de pose interactif :
+  [`doc/montage/plan-de-pose-devkit_C.html`](doc/montage/plan-de-pose-devkit_C.html)
+  (à télécharger puis ouvrir dans un navigateur) ; contrôles faits et limites
+  dans le [rapport](doc/montage/RAPPORT.md).
+- **Devkit B (F28P551)** — **PCB routé à 100 %** sur 4 couches, composants sur
+  les deux faces. DRC sans erreur ni avertissement ; un seul avertissement à
+  l'ERC (symbole du MCU différent de sa copie en librairie).
+- **Devkit A (F280037)** — PCB **peuplé** (27 empreintes) mais pas routé : 106
+  liaisons restent à faire. Il garde l'ancien connecteur 2 × 28.
+- **Shield** — développé dans
+  [`KICAD-C2000-powershield`](https://github.com/Nicolboy/KICAD-C2000-powershield).
+- Aucune version « montage à la main » n'a encore été fabriquée ni mesurée.
 
 Les points laissés ouverts — caractéristiques de sortie des AMC, courant
 d'entrée du REFIN, choix de VREFHI — sont listés en fin de
