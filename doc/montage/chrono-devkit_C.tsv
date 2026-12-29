@@ -1,0 +1,9 @@
+2026-12-29 21:23:22	Devkit C : placement une face	0.5	ok
+2026-12-29 21:23:53	Devkit C : routage 1 (2 variantes)	50.7	ok
+2026-12-29 21:24:56	Devkit C : routage 2 (4 variantes)	65.4	ok
+2026-12-29 21:26:29	Devkit C : routage 3 (4 variantes)	59.0	ok
+2026-12-29 21:27:52	Devkit C : finition et DRC	7.5	ok
+2026-12-29 21:32:40	Devkit C : DRC final	3.8	ok
+2026-12-29 21:32:44	Devkit C : compatibilite avec l'origine	0.6	ok
+2026-12-29 21:33:01	Devkit C : DRC final	3.7	ok
+2026-12-29 21:33:05	Devkit C : ERC	3.1	ok
