@@ -323,7 +323,7 @@
 				)
 			)
 		)
-		(property "Value" "MCP1700-3302E/TT"
+		(property "Value" "MCP1703-3302"
 			(at 0 2.4 90)
 			(layer "F.Fab")
 			(uuid "012e032a-f66e-4786-9d31-b2147807dcc7")
@@ -2151,7 +2151,7 @@
 				)
 			)
 		)
-		(property "Value" "MCP1700-3302E/TT"
+		(property "Value" "MCP1703-3302"
 			(at 0 2.4 90)
 			(layer "F.Fab")
 			(uuid "03548aed-67e8-479a-a987-20af3e144034")

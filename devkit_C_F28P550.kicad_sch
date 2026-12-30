@@ -8153,7 +8153,7 @@
 				)
 			)
 		)
-		(property "Value" "MCP1700-3302E/TT"
+		(property "Value" "MCP1703-3302"
 			(at 269.24 24.765 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9025,7 +9025,7 @@
 				)
 			)
 		)
-		(property "Value" "MCP1700-3302E/TT"
+		(property "Value" "MCP1703-3302"
 			(at 303.53 24.765 0)
 			(show_name no)
 			(do_not_autoplace no)
